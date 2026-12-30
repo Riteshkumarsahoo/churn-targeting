@@ -53,8 +53,13 @@ as already lost.
   worse in the first (0.281 vs 0.274), where it had only one window to train on.
 - Only policy C makes money, in all four windows (about 4,200 to 19,900). A and B pick customers with little or
   no last-90-day spend.
-- Platt calibration made the latest window worse (ECE 0.127 to 0.150). Churn fell from 64% in the calibration
-  window to 49% in the test window (the Q4 buying season), so a correction learned earlier did not carry over.
+- Platt calibration, fitted on the previous window, helped in two of three windows (ECE 0.271 to 0.051, then
+  0.049 to 0.028) and hurt in the latest (0.127 to 0.150). Churn fell from 64% in the calibration window to
+  49% in the latest test window (the Q4 buying season), so the earlier correction did not carry over.
+- Policy C's bootstrap 95% interval stays above zero in all four windows.
+- The model is unreliable for the top 1% of spenders: ROC-AUC ranges from 0.52 to 0.96. Each window has only
+  about 43 of them and very few leave. Review these accounts individually.
+- One-order customers are harder to rank (ROC-AUC 0.60 to 0.73) than repeat customers (0.73 to 0.78).
 - `spend_total` has a positive coefficient while `spend_365` is negative. The two are correlated, so read them
   together: high lifetime spend with little recent spend signals leaving.
 
