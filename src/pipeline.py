@@ -68,6 +68,7 @@ def main():
 
     # C + D, walking forward: train only on windows that finished before the test cutoff
     scores, results, checks, preds = [], [], [], None
+    cis, slices, folds = [], [], {}
     for i in range(1, len(CUTOFFS)):
         test_cut = CUTOFFS[i]
         assert all(c + pd.Timedelta(days=HORIZON) <= test_cut for c in CUTOFFS[:i])
@@ -88,52 +89,55 @@ def main():
         chosen = P.select(test, "C", budget, COST, MARGIN, SAVE_RATE)
         rule = test["spend_90"].sort_values(ascending=False, kind="stable").index[:int(budget // COST)]
         total = g.loc[chosen].sum()
-        checks.append({"cutoff": day, "policy_C": total, "spend_rule": g.loc[rule].sum(),
+        saved = (test.loc[chosen, "churn"] * test.loc[chosen, "spend_90"]).sum() * MARGIN
+        checks.append({"cutoff": day, "break_even_save_rate": COST * len(chosen) / saved if saved else float("nan"), "policy_C": total, "spend_rule": g.loc[rule].sum(),
                        "top10_share_of_C": g.loc[chosen].nlargest(10).sum() / total if total > 0 else float("nan")})
+        cis.append(P.bootstrap_ci(test, budget, COST, MARGIN, SAVE_RATE).assign(cutoff=day))
+        wholesale = test["spend_365"] >= test["spend_365"].quantile(0.99)
+        for name, mask in [("top 1% spend (wholesale)", wholesale), ("retail", ~wholesale),
+                           ("single order", test["one_order"] == 1), ("repeat", test["one_order"] == 0),
+                           ("UK", test["is_uk"] == 1), ("international", test["is_uk"] == 0)]:
+            part = test[mask]
+            if part["churn"].nunique() == 2:
+                slices.append({"cutoff": day, "slice": name, "customers": len(part),
+                               **M.metrics(part["churn"], part["p_churn"])})
+        folds[day] = (test, M.predict(M.baseline().fit(train, train["churn"]), test))
         preds, last_fit = test, fitted
     scores, results = pd.DataFrame(scores), pd.concat(results, ignore_index=True)
-    budget = BUDGET_SHARE * len(preds) * COST
-    ci = P.bootstrap_ci(preds, budget, COST, MARGIN, SAVE_RATE)
+    cis, slices = pd.concat(cis, ignore_index=True), pd.DataFrame(slices)
+    ci = cis[cis["cutoff"] == cis["cutoff"].max()]
 
-    # Stretch: Platt calibration fitted on an earlier out-of-time fold
-    base_train = pd.concat([snaps[c] for c in CUTOFFS[:-2]])
-    base = M.logistic().fit(base_train, base_train["churn"])
-    cal, test = snaps[CUTOFFS[-2]], snaps[CUTOFFS[-1]]
-
+    # Stretch: Platt calibration, each time fitted on the fold just before the test fold
     def logit(p):
         p = np.clip(p, 1e-6, 1 - 1e-6)
         return np.log(p / (1 - p)).reshape(-1, 1)
 
-    platt = LogisticRegression(C=1e6).fit(logit(M.predict(base, cal)), cal["churn"])
-    raw_p = M.predict(base, test)
-    cal_p = platt.predict_proba(logit(raw_p))[:, 1]
-    y = test["churn"].to_numpy()
-    calib = pd.DataFrame([{"version": n, "ece": M.ece(y, p), "brier": M.metrics(y, p)["brier"]}
-                          for n, p in [("uncalibrated", raw_p), ("Platt", cal_p)]])
+    calib = []
+    for i in range(2, len(CUTOFFS)):   # the first test window has no earlier fold to spare
+        base_train = pd.concat([snaps[c] for c in CUTOFFS[:i - 1]])
+        base = M.logistic().fit(base_train, base_train["churn"])
+        cal, test = snaps[CUTOFFS[i - 1]], snaps[CUTOFFS[i]]
+        platt = LogisticRegression(C=1e6).fit(logit(M.predict(base, cal)), cal["churn"])
+        raw_p = M.predict(base, test)
+        cal_p = platt.predict_proba(logit(raw_p))[:, 1]
+        y = test["churn"].to_numpy()
+        for name, p in [("uncalibrated", raw_p), ("Platt", cal_p)]:
+            calib.append({"cutoff": str(CUTOFFS[i].date()), "version": name, "ece": M.ece(y, p),
+                          "brier": M.metrics(y, p)["brier"]})
+    calib = pd.DataFrame(calib)
 
-    # Stretch: slice audit on the latest window
-    wholesale = preds["spend_365"] >= preds["spend_365"].quantile(0.99)
-    slices = []
-    for name, mask in [("top 1% spend (wholesale)", wholesale), ("retail", ~wholesale),
-                       ("single order", preds["one_order"] == 1), ("repeat", preds["one_order"] == 0),
-                       ("UK", preds["is_uk"] == 1), ("international", preds["is_uk"] == 0)]:
-        s = preds[mask]
-        if s["churn"].nunique() == 2:
-            slices.append({"slice": name, "customers": len(s), **M.metrics(s["churn"], s["p_churn"])})
-    slices = pd.DataFrame(slices)
-
-    plt.figure(figsize=(5, 5))
-    plt.plot([0, 1], [0, 1], "k--", label="perfect")
-    for label, p in [("logistic regression", preds["p_churn"]),
-                     ("recency baseline", M.predict(M.baseline().fit(train, train["churn"]), preds))]:
-        frac, mean = calibration_curve(preds["churn"], p, n_bins=10, strategy="quantile")
-        plt.plot(mean, frac, marker="o", label=label)
-    plt.xlabel("Predicted churn probability")
-    plt.ylabel("Observed churn rate")
-    plt.title("Reliability, latest test window")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(out / "reliability.png", dpi=150)
+    fig, axes = plt.subplots(2, 2, figsize=(9, 9), sharex=True, sharey=True)
+    for ax, (day, (fold, base_p)) in zip(axes.flat, folds.items()):
+        ax.plot([0, 1], [0, 1], "k--", label="perfect")
+        for label, p in [("logistic regression", fold["p_churn"]), ("recency baseline", base_p)]:
+            frac, mean = calibration_curve(fold["churn"], p, n_bins=10, strategy="quantile")
+            ax.plot(mean, frac, marker="o", label=label)
+        ax.set_title(f"Test window from {day}")
+    axes[0, 0].legend()
+    fig.supxlabel("Predicted churn probability")
+    fig.supylabel("Observed churn rate")
+    fig.tight_layout()
+    fig.savefig(out / "reliability.png", dpi=150)
 
     coefs = pd.DataFrame({
         "feature": [n.split("__")[1] for n in last_fit[0].get_feature_names_out()],
@@ -157,11 +161,11 @@ def main():
         "![Reliability chart](reliability.png)",
         "### Logistic coefficients (latest fold, standardised)", md(coefs),
         "## D. Policies, every test window (budget = 10% of active customers x cost)", md(results),
-        "### Bootstrap 95% interval, latest window", md(ci),
+        "### Bootstrap 95% interval, every test window", md(cis),
         "## Sanity check: policy C vs targeting the biggest last-90-day spenders", md(pd.DataFrame(checks)),
         "`top10_share_of_C` is the share of policy C's net profit that comes from its 10 best customers.",
-        "## Calibration (fit on an earlier fold, tested on the latest)", md(calib),
-        "## Slice audit, latest window", md(slices),
+        "## Calibration (fit on the previous fold, tested on the next)", md(calib),
+        "## Slice audit, every test window", md(slices),
     ]
     (out / "RESULTS.md").write_text("\n\n".join(report) + "\n")
     print((out / "RESULTS.md").read_text())
