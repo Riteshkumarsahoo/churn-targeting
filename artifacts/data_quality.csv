@@ -1,0 +1,8 @@
+step,rows,revenue
+raw input,1067371,19287250.568
+overlap between the two sheets,-22523,-377488.45
+exact duplicate lines,-11812,-54228.42
+"non-product codes (postage, fees, manual)",-5980,70732.482
+zero or negative price,-5928,-0.0
+missing Customer ID,-226965,-2567651.6399999997
+clean output,794163,16358614.540000001
