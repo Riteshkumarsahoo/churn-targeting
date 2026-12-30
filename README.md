@@ -1,6 +1,6 @@
 # Who is worth saving? Churn targeting on a fixed budget
 
-**Live app:** ADD_LINK_HERE  |  **All numbers:** [artifacts/RESULTS.md](artifacts/RESULTS.md)
+**Live app:** https://kiit-churn-targeting.streamlit.app/  |  **All numbers:** [artifacts/RESULTS.md](artifacts/RESULTS.md)
 
 ## Run
 ```bash
