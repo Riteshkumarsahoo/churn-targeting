@@ -34,7 +34,7 @@ budget = s.slider("Budget", 0, max_budget, int(BUDGET_SHARE * len(df) * COST), 1
 
 res = P.evaluate(df, budget, cost, margin, save)
 for col, r in zip(st.columns(3), res.itertuples()):
-        col.metric(r.policy, f"{r.net_profit:,.0f}", f"ROI {r.roi:.0%}", delta_color="off", delta_arrow="off")
+    col.metric(r.policy, f"{r.net_profit:,.0f}", f"ROI {r.roi:.0%}", delta_color="off", delta_arrow="off")
     col.caption(f"{r.targeted:,} targeted, {r.spend:,.0f} spent")
 st.bar_chart(res.set_index("policy")["net_profit"])
 
