@@ -1,0 +1,73 @@
+cutoff,policy,segment,targeted,net_profit
+2010-12-14,A. Heuristic (recency),wholesale,1,-15.0
+2010-12-14,A. Heuristic (recency),retail,420,-6300.0
+2010-12-14,A. Heuristic (recency),single order,313,-4695.0
+2010-12-14,A. Heuristic (recency),repeat,108,-1620.0
+2010-12-14,A. Heuristic (recency),UK,392,-5880.0
+2010-12-14,A. Heuristic (recency),international,29,-435.0
+2010-12-14,B. Churn probability,wholesale,0,0.0
+2010-12-14,B. Churn probability,retail,421,-6277.28475
+2010-12-14,B. Churn probability,single order,414,-6181.513499999999
+2010-12-14,B. Churn probability,repeat,7,-95.77125
+2010-12-14,B. Churn probability,UK,387,-5771.05725
+2010-12-14,B. Churn probability,international,34,-506.22749999999996
+2010-12-14,C. Expected value,wholesale,22,712.32675
+2010-12-14,C. Expected value,retail,399,19231.333499999997
+2010-12-14,C. Expected value,single order,92,6002.075249999999
+2010-12-14,C. Expected value,repeat,329,13941.585
+2010-12-14,C. Expected value,UK,344,15147.567
+2010-12-14,C. Expected value,international,77,4796.09325
+2011-03-14,A. Heuristic (recency),wholesale,0,0.0
+2011-03-14,A. Heuristic (recency),retail,427,-6405.0
+2011-03-14,A. Heuristic (recency),single order,270,-4050.0
+2011-03-14,A. Heuristic (recency),repeat,157,-2355.0
+2011-03-14,A. Heuristic (recency),UK,396,-5940.0
+2011-03-14,A. Heuristic (recency),international,31,-465.0
+2011-03-14,B. Churn probability,wholesale,0,0.0
+2011-03-14,B. Churn probability,retail,427,-6390.987
+2011-03-14,B. Churn probability,single order,342,-5118.21075
+2011-03-14,B. Churn probability,repeat,85,-1272.77625
+2011-03-14,B. Churn probability,UK,420,-6285.987
+2011-03-14,B. Churn probability,international,7,-105.0
+2011-03-14,C. Expected value,wholesale,25,688.7354999999999
+2011-03-14,C. Expected value,retail,402,3546.14925
+2011-03-14,C. Expected value,single order,69,1250.421
+2011-03-14,C. Expected value,repeat,358,2984.46375
+2011-03-14,C. Expected value,UK,357,3186.948
+2011-03-14,C. Expected value,international,70,1047.93675
+2011-06-12,A. Heuristic (recency),wholesale,0,0.0
+2011-06-12,A. Heuristic (recency),retail,431,-6465.0
+2011-06-12,A. Heuristic (recency),single order,190,-2850.0
+2011-06-12,A. Heuristic (recency),repeat,241,-3615.0
+2011-06-12,A. Heuristic (recency),UK,394,-5910.0
+2011-06-12,A. Heuristic (recency),international,37,-555.0
+2011-06-12,B. Churn probability,wholesale,0,0.0
+2011-06-12,B. Churn probability,retail,431,-6464.3099999999995
+2011-06-12,B. Churn probability,single order,302,-4530.0
+2011-06-12,B. Churn probability,repeat,129,-1934.31
+2011-06-12,B. Churn probability,UK,420,-6299.3099999999995
+2011-06-12,B. Churn probability,international,11,-165.0
+2011-06-12,C. Expected value,wholesale,17,2716.4625
+2011-06-12,C. Expected value,retail,414,7767.741749999999
+2011-06-12,C. Expected value,single order,59,1669.95225
+2011-06-12,C. Expected value,repeat,372,8814.252
+2011-06-12,C. Expected value,UK,363,7978.87875
+2011-06-12,C. Expected value,international,68,2505.3255
+2011-09-10,A. Heuristic (recency),wholesale,0,0.0
+2011-09-10,A. Heuristic (recency),retail,430,-6450.0
+2011-09-10,A. Heuristic (recency),single order,202,-3030.0
+2011-09-10,A. Heuristic (recency),repeat,228,-3420.0
+2011-09-10,A. Heuristic (recency),UK,406,-6090.0
+2011-09-10,A. Heuristic (recency),international,24,-360.0
+2011-09-10,B. Churn probability,wholesale,0,0.0
+2011-09-10,B. Churn probability,retail,430,-6450.0
+2011-09-10,B. Churn probability,single order,330,-4950.0
+2011-09-10,B. Churn probability,repeat,100,-1500.0
+2011-09-10,B. Churn probability,UK,411,-6165.0
+2011-09-10,B. Churn probability,international,19,-285.0
+2011-09-10,C. Expected value,wholesale,20,-300.0
+2011-09-10,C. Expected value,retail,410,4550.2725
+2011-09-10,C. Expected value,single order,48,891.8924999999999
+2011-09-10,C. Expected value,repeat,382,3358.379999999999
+2011-09-10,C. Expected value,UK,347,2967.2715
+2011-09-10,C. Expected value,international,83,1283.0009999999997

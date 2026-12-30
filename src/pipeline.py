@@ -10,6 +10,7 @@ import pandas as pd
 from sklearn.calibration import calibration_curve
 from sklearn.linear_model import LogisticRegression
 
+from . import extras
 from . import model as M
 from . import policy as P
 from .config import BUDGET_SHARE, COST, CUTOFFS, HORIZON, MARGIN, SAVE_RATE
@@ -37,8 +38,10 @@ def recommend(results, ci):
     else:
         letter, label = best["policy"].split(". ", 1)
         first = f"Use policy {letter} ({label.lower()}), contacting {int(best['targeted'])} customers."
+    others = last[last["policy"] != best["policy"]]["net_profit"].max()
     second = (f"In the latest 90-day test it returned a simulated net {best['net_profit']:,.0f} "
-              f"(95% interval {c['low']:,.0f} to {c['high']:,.0f}) and ranked first in {held} of "
+              f"(95% interval {c['low']:,.0f} to {c['high']:,.0f}), {best['net_profit'] - others:,.0f} more than the "
+              f"next-best policy, and ranked first in {held} of "
               f"{len(wins)} test windows.")
     third = ("The biggest risk is the assumed 25% save rate, which this data cannot verify, "
              "so hold out a random control group before scaling up.")
@@ -54,7 +57,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     # A
-    tx, ledger = clean(load_raw(args.input))
+    raw = load_raw(args.input)
+    tx, ledger = clean(raw)
     customers = customer_table(tx)
     ledger.to_csv(out / "data_quality.csv", index=False)
     customers.to_csv(out / "customers.csv", index=False)
@@ -167,6 +171,7 @@ def main():
         "## Calibration (fit on the previous fold, tested on the next)", md(calib),
         "## Slice audit, every test window", md(slices),
     ]
+    extras.run(raw, tx, ledger, customers, snaps, preds, last_fit, out)
     (out / "RESULTS.md").write_text("\n\n".join(report) + "\n")
     print((out / "RESULTS.md").read_text())
 

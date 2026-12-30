@@ -47,3 +47,17 @@ def test_policies_respect_budget_and_value():
                        "spend_90": [0.0, 1000.0], "churn": [1, 1]})
     assert list(select(df, "C", 100, 15, 0.3, 0.25)) == [1]
     assert (evaluate(df, 15, 15, 0.3, 0.25)["spend"] <= 15).all()
+
+
+def test_any_future_transaction_leaves_features_unchanged():
+    past = [("1", "10001", 10, "2011-05-01", 5.0, 1)]
+    future = [("9", "10003", 500, "2011-06-01", 9.0, 1), ("C9", "10003", -500, "2011-08-01", 9.0, 1)]
+    a = build_features(clean(make_raw(past))[0], CUT)
+    b = build_features(clean(make_raw(past + future))[0], CUT)
+    pd.testing.assert_frame_equal(a, b)
+
+
+def test_inactive_customers_are_not_eligible():
+    rows = [("1", "10001", 1, "2010-01-01", 5.0, 1), ("2", "10001", 1, "2011-05-01", 5.0, 2)]
+    f = build_features(clean(make_raw(rows))[0], CUT)
+    assert list(f.index) == [2] and f.loc[2, "one_order"] == 1

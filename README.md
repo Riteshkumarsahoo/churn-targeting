@@ -41,6 +41,27 @@ as already lost.
 
 **Churn** means no purchase in the next 90 days.
 
+**Customer types at a cutoff:** single-order = exactly one order so far; repeat = two or more; new = a
+single-order customer whose purchase was recent. All are eligible if active; only the single-order and repeat
+split is used in the model and the audits.
+
+**Currency:** the dataset is in GBP and the brief gives costs in USD. No exchange rate is applied: the 15 cost
+and all revenue are treated as one unit, so profit figures are in "assumed units", not real dollars.
+
+## Extra reports (`reports/`)
+| Topic | Files |
+|---|---|
+| Cleaning | `reconciliation.csv`, `cancellation_audit.csv` |
+| Customers and season | `wholesale_analysis.csv`, `wholesale_distribution.png`, `country_analysis.csv`, `monthly_activity.*`, `q4_comparison.csv` |
+| Backtest and model | `backtest_windows.csv`, `threshold_analysis.csv`, `calibration_before_after.png` |
+| Policy | `policy_by_segment.csv`, `policy_c_checks.csv`, `sensitivity.csv` |
+| Stretch | `spend_model_scores.csv`, `spend_predictions.csv`, `drift.csv`, `shap_importance.*` |
+
+The dataset has no separate "return" flag, so returns cannot be told apart from cancellations. Calibration
+needs an earlier out-of-time fold, so it covers three test windows, not the first. The spend model is analysis
+only; the policies still use last-90-day spend, as the brief asks. SHAP values are computed directly for the
+linear model, assuming independent features. Saved models are in `models/`.
+
 ## Models and policies
 - Baseline: recency only. Model: L2 logistic regression (chosen because every coefficient can be explained).
 - Expected value = P(churn) x save rate x margin x last-90-day spend - cost.

@@ -25,6 +25,11 @@ def load():
 
 
 df = load()
+LABELS = {"recency": "Days since last purchase", "tenure": "Time as a customer", "orders": "Number of orders",
+          "one_order": "Single-order status", "spend_total": "Lifetime spend", "spend_90": "Spend, last 90 days",
+          "spend_365": "Spend, last 365 days", "avg_order": "Average order value", "cancel_rate": "Cancellation rate",
+          "n_products": "Product variety", "gap_days": "Gap between orders", "q4_share": "Share of orders in Q4",
+          "n_countries": "Number of countries", "is_uk": "UK or international"}
 s = st.sidebar
 s.header("⚙️ Assumptions")
 cost = s.slider("Offer cost per customer", 1.0, 50.0, COST, 1.0)
@@ -43,7 +48,8 @@ if best["net_profit"] > 0:
 else:
     st.warning("No policy makes money with these settings.")
 
-compare, lookup, breakeven = st.tabs(["📊 Compare policies", "🔍 Customer lookup", "🔥 Break-even"])
+compare, lookup, breakeven, history = st.tabs(
+    ["📊 Compare policies", "🔍 Customer lookup", "🔥 Break-even", "🗓️ All test windows"])
 
 with compare:
     for col, r in zip(st.columns(3), res.itertuples()):
@@ -75,6 +81,13 @@ with lookup:
                f"Spend in last 90 days: {row['spend_90'].iat[0]:,.0f}")
     if ev > 0 and not chosen:
         st.info("Positive value, but outside the budget.")
+    why = ROOT / "artifacts" / "explanations.csv"
+    if why.exists():
+        contrib = pd.read_csv(why, index_col="customer_id").loc[cid]
+        top = contrib[contrib.abs().sort_values(ascending=False).index[:5]]
+        st.markdown("**Why this risk score?** Biggest factors, compared with a typical customer:")
+        for name, value in top.items():
+            st.markdown(f"- {LABELS.get(name, name)}: {'raises' if value > 0 else 'lowers'} the risk")
 
 with breakeven:
     st.subheader("Policy C profit by save rate and margin")
@@ -87,3 +100,11 @@ with breakeven:
     st.dataframe(grid.style.background_gradient(cmap="RdYlGn", axis=None, vmin=-limit, vmax=limit)
                  .format("{:,.0f}"))
     st.caption("Red loses money, green makes money, yellow is near break-even.")
+
+with history:
+    st.caption("Saved results at the default assumptions; the sliders do not change these.")
+    for title, file in [("Policy results", "policy_results.csv"), ("Model scores", "model_scores.csv")]:
+        saved = ROOT / "artifacts" / file
+        if saved.exists():
+            st.subheader(title)
+            st.dataframe(pd.read_csv(saved).round(3), hide_index=True)

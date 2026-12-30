@@ -1,0 +1,4 @@
+type,raw_rows,raw_revenue,rows_kept
+"C invoice, negative quantity (cancellation or return)",19493,-1527041.43,17586
+"C invoice, positive quantity",1,373.57,0
+negative quantity without C (stock adjustment),3457,0.0,0

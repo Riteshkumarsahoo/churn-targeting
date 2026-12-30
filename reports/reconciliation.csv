@@ -1,0 +1,6 @@
+step,rows_before,rows_after,revenue_before,revenue_after
+overlap between the two sheets,1067371,1044848,19287250.568,18909762.118
+exact duplicate lines,1044848,1033036,18909762.118,18855533.698
+"non-product codes (postage, fees, manual)",1033036,1027056,18855533.698,18926266.18
+zero or negative price,1027056,1021128,18926266.18,18926266.18
+missing Customer ID,1021128,794163,18926266.18,16358614.540000001
