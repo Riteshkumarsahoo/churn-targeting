@@ -73,39 +73,70 @@ Passed for all 5 cutoffs.
 | B. Churn probability | 430 | 6,450.000 | -6,450.000 | -1.000 | 2011-09-10 |
 | C. Expected value | 430 | 6,450.000 | 4,250.273 | 0.659 | 2011-09-10 |
 
-### Bootstrap 95% interval, latest window
+### Bootstrap 95% interval, every test window
 
-| policy | low | high |
-|---|---|---|
-| A. Heuristic (recency) | -6,450.000 | -6,450.000 |
-| B. Churn probability | -6,450.000 | -6,450.000 |
-| C. Expected value | 2,314.182 | 6,551.159 |
+| policy | low | high | cutoff |
+|---|---|---|---|
+| A. Heuristic (recency) | -6,315.000 | -6,315.000 | 2010-12-14 |
+| B. Churn probability | -6,299.629 | -6,253.014 | 2010-12-14 |
+| C. Expected value | 15,839.028 | 24,508.527 | 2010-12-14 |
+| A. Heuristic (recency) | -6,405.000 | -6,405.000 | 2011-03-14 |
+| B. Churn probability | -6,405.000 | -6,374.086 | 2011-03-14 |
+| C. Expected value | 2,420.801 | 6,400.237 | 2011-03-14 |
+| A. Heuristic (recency) | -6,465.000 | -6,465.000 | 2011-06-12 |
+| B. Churn probability | -6,465.000 | -6,462.930 | 2011-06-12 |
+| C. Expected value | 5,604.273 | 17,537.624 | 2011-06-12 |
+| A. Heuristic (recency) | -6,450.000 | -6,450.000 | 2011-09-10 |
+| B. Churn probability | -6,450.000 | -6,450.000 | 2011-09-10 |
+| C. Expected value | 2,314.182 | 6,551.159 | 2011-09-10 |
 
 ## Sanity check: policy C vs targeting the biggest last-90-day spenders
 
-| cutoff | policy_C | spend_rule | top10_share_of_C |
-|---|---|---|---|
-| 2010-12-14 | 19,943.660 | 16,674.502 | 0.294 |
-| 2011-03-14 | 4,234.885 | 2,159.032 | 0.553 |
-| 2011-06-12 | 10,484.204 | 6,823.735 | 0.529 |
-| 2011-09-10 | 4,250.273 | 812.691 | 0.556 |
+| cutoff | break_even_save_rate | policy_C | spend_rule | top10_share_of_C |
+|---|---|---|---|---|
+| 2010-12-14 | 0.060 | 19,943.660 | 16,674.502 | 0.294 |
+| 2011-03-14 | 0.150 | 4,234.885 | 2,159.032 | 0.553 |
+| 2011-06-12 | 0.095 | 10,484.204 | 6,823.735 | 0.529 |
+| 2011-09-10 | 0.151 | 4,250.273 | 812.691 | 0.556 |
 
 `top10_share_of_C` is the share of policy C's net profit that comes from its 10 best customers.
 
-## Calibration (fit on an earlier fold, tested on the latest)
+## Calibration (fit on the previous fold, tested on the next)
 
-| version | ece | brier |
-|---|---|---|
-| uncalibrated | 0.127 | 0.215 |
-| Platt | 0.150 | 0.221 |
+| cutoff | version | ece | brier |
+|---|---|---|---|
+| 2011-03-14 | uncalibrated | 0.271 | 0.267 |
+| 2011-03-14 | Platt | 0.051 | 0.189 |
+| 2011-06-12 | uncalibrated | 0.049 | 0.170 |
+| 2011-06-12 | Platt | 0.028 | 0.168 |
+| 2011-09-10 | uncalibrated | 0.127 | 0.215 |
+| 2011-09-10 | Platt | 0.150 | 0.221 |
 
-## Slice audit, latest window
+## Slice audit, every test window
 
-| slice | customers | churn_rate | pr_auc | roc_auc | brier |
-|---|---|---|---|---|---|
-| top 1% spend (wholesale) | 44 | 0.068 | 0.792 | 0.959 | 0.038 |
-| retail | 4265 | 0.497 | 0.707 | 0.754 | 0.217 |
-| single order | 967 | 0.723 | 0.805 | 0.642 | 0.199 |
-| repeat | 3342 | 0.426 | 0.634 | 0.748 | 0.220 |
-| UK | 3922 | 0.495 | 0.709 | 0.756 | 0.217 |
-| international | 387 | 0.470 | 0.705 | 0.780 | 0.200 |
+| cutoff | slice | customers | churn_rate | pr_auc | roc_auc | brier |
+|---|---|---|---|---|---|---|
+| 2010-12-14 | top 1% spend (wholesale) | 43 | 0.116 | 0.537 | 0.795 | 0.096 |
+| 2010-12-14 | retail | 4167 | 0.700 | 0.874 | 0.776 | 0.282 |
+| 2010-12-14 | single order | 1331 | 0.904 | 0.932 | 0.595 | 0.190 |
+| 2010-12-14 | repeat | 2879 | 0.596 | 0.766 | 0.734 | 0.322 |
+| 2010-12-14 | UK | 3883 | 0.702 | 0.882 | 0.787 | 0.285 |
+| 2010-12-14 | international | 327 | 0.590 | 0.793 | 0.764 | 0.228 |
+| 2011-03-14 | top 1% spend (wholesale) | 43 | 0.093 | 0.134 | 0.519 | 0.094 |
+| 2011-03-14 | retail | 4230 | 0.633 | 0.821 | 0.772 | 0.180 |
+| 2011-03-14 | single order | 1258 | 0.820 | 0.871 | 0.626 | 0.142 |
+| 2011-03-14 | repeat | 3015 | 0.547 | 0.763 | 0.768 | 0.195 |
+| 2011-03-14 | UK | 3921 | 0.629 | 0.820 | 0.775 | 0.179 |
+| 2011-03-14 | international | 352 | 0.608 | 0.834 | 0.793 | 0.183 |
+| 2011-06-12 | top 1% spend (wholesale) | 44 | 0.114 | 0.577 | 0.785 | 0.083 |
+| 2011-06-12 | retail | 4272 | 0.644 | 0.850 | 0.798 | 0.168 |
+| 2011-06-12 | single order | 1081 | 0.851 | 0.919 | 0.732 | 0.115 |
+| 2011-06-12 | repeat | 3235 | 0.567 | 0.788 | 0.783 | 0.185 |
+| 2011-06-12 | UK | 3949 | 0.642 | 0.851 | 0.803 | 0.166 |
+| 2011-06-12 | international | 367 | 0.594 | 0.829 | 0.783 | 0.182 |
+| 2011-09-10 | top 1% spend (wholesale) | 44 | 0.068 | 0.792 | 0.959 | 0.038 |
+| 2011-09-10 | retail | 4265 | 0.497 | 0.707 | 0.754 | 0.217 |
+| 2011-09-10 | single order | 967 | 0.723 | 0.805 | 0.642 | 0.199 |
+| 2011-09-10 | repeat | 3342 | 0.426 | 0.634 | 0.748 | 0.220 |
+| 2011-09-10 | UK | 3922 | 0.495 | 0.709 | 0.756 | 0.217 |
+| 2011-09-10 | international | 387 | 0.470 | 0.705 | 0.780 | 0.200 |
